@@ -42,11 +42,12 @@ public class MainActivity extends AppCompatActivity {
             new DifferentialPaymentCalculator()
     );
 
+    @SuppressWarnings("AmbiguousMethodCall")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
-
+// 2. Инициализируем базу (создается файл на телефоне)
         db = AppDatabase.getInstance(this);
 
         //1Находим элементы на экране
@@ -77,6 +78,32 @@ public class MainActivity extends AppCompatActivity {
                 calculateCredit();
             }
         });
+
+        // 1. Находим кнопку
+        Button btnGoToEarly = findViewById(R.id.btnGoToEarly);
+
+// 2. Вешаем на неё обработчик клика
+        btnGoToEarly.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                // Создаем "намерение" перейти в EarlyRepaymentActivity
+                android.content.Intent intent = new android.content.Intent(MainActivity.this, EarlyRepaymentActivity.class);
+                // Запускаем новый экран
+                startActivity(intent);
+            }
+        });
+
+        // 1. Находим кнопку "История"
+        Button btnGoToHistory = findViewById(R.id.btnGoToHistory);
+
+        // 2. Вешаем обработчик: при нажатии переходим в HistoryActivity
+        btnGoToHistory.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                android.content.Intent intent = new android.content.Intent(MainActivity.this, HistoryActivity.class);
+                startActivity(intent);
+            }
+        });
     }
 
     //Пролучаем строки из полей
@@ -85,70 +112,63 @@ public class MainActivity extends AppCompatActivity {
         String termStr = etTerm.getText().toString();
         String rateStr = etRate.getText().toString().replace(",", ".");
 
-        //Простая проверка чтобы приложение не упало на пустых полях
-        if ((amountStr.isEmpty() || termStr.isEmpty() || rateStr.isEmpty())) {
-
+        if (amountStr.isEmpty() || termStr.isEmpty() || rateStr.isEmpty()) {
             tvResult.setText("ЗАПОЛНИТЕ ВСЕ ПОЛЯ!");
             return;
         }
 
-        int termMonths = 0;
-        PaymentType paymentType = null;
         try {
             BigDecimal amount = new BigDecimal(amountStr);
-            termMonths = Integer.parseInt(termStr);
+            int termMonths = Integer.parseInt(termStr);
             BigDecimal rate = new BigDecimal(rateStr);
 
+            PaymentType paymentType;
             if (spinnerType.getSelectedItemPosition() == 0) {
                 paymentType = PaymentType.ANNUITY;
             } else {
                 paymentType = PaymentType.DIFFERENTIAL;
             }
-            CreditRequest request = new CreditRequest(amount, termMonths, rate,
-                    paymentType);
+            CreditRequest request = new CreditRequest(amount, termMonths, rate, paymentType);
             validator.validate(request);
 
             PaymentCalculator calculator = factory.getCalculator(paymentType);
-
             CreditSchedule schedule = calculator.calculate(request);
 
-            //создаем форматтер для рублей
+            // Вывод результата
             java.text.NumberFormat format = java.text.NumberFormat.getInstance(
                     new java.util.Locale("ru", "RU")
             );
             format.setMaximumFractionDigits(2);
             format.setMinimumFractionDigits(2);
-            String resultText = "Переплата: " + format.format(schedule.
-                    getTotalInterest()) + "P\n" +
-                    "Общая сумма: " + format.format(
-                    schedule.getTotalPayment()) + "P";
+            String resultText = "Переплата: " + format.format(schedule.getTotalInterest()) + " ₽\n" +
+                    "Общая сумма: " + format.format(schedule.getTotalPayment()) + " ₽";
             tvResult.setText(resultText);
 
-            // ... предыдущий код с выводом tvResult ...
-
-            // Обновляем список (таблицу)
+            // Обновляем таблицу
             adapter.updateData(schedule.getPayments());
 
-            // Прячем клавиатуру после нажатия (опционально, для удобства)
+            // Сохраняем в локальную базу ТОЛЬКО ЕСЛИ ВСЁ ПРОШЛО УСПЕШНО
+            CalculationEntity entity = new CalculationEntity(
+                    amountStr,
+                    termMonths,
+                    rateStr,
+                    paymentType.name(),
+                    System.currentTimeMillis()
+            );
+            db.calculationDao().insert(entity);
+
+            // Прячем клавиатуру
             android.view.inputmethod.InputMethodManager imm = (android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
             if (imm != null) imm.hideSoftInputFromWindow(tvResult.getWindowToken(), 0);
+
         } catch (IllegalArgumentException e) {
-            // Ошибки валидации (например, сумма < 100)
             tvResult.setText("Ошибка: " + e.getMessage());
         } catch (Exception e) {
             tvResult.setText("Ошибка ввода данных.");
         }
-        // Сохраняем в локальную базу
-        CalculationEntity entity = new CalculationEntity(
-                amountStr,
-                termMonths,
-                rateStr,
-                paymentType.name(), // "ANNUITY" или "DIFFERENTIAL"
-                System.currentTimeMillis()
-        );
-        db.calculationDao().insert(entity);
-
     }
+
+
 }
 
 

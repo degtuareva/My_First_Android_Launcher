@@ -181,6 +181,25 @@
             android:textSize="14sp"
             android:textStyle="bold" />
     </LinearLayout>
+    <!-- КНОПКА «ДОСРОЧНОЕ ПОГАШЕНИЕ» (ТЕПЕРЬ ОНА НАД ТАБЛИЦЕЙ) -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnGoToEarly"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="8dp"
+        android:text="Досрочное погашение"
+        app:backgroundTint="#6200EE" />
+
+    <!-- Кнопка перехода в Историю -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnGoToHistory"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="16dp"
+        android:text="История расчетов"
+        app:backgroundTint="#6200EE" />
 
     <!-- Сам список (RecyclerView) -->
     <androidx.recyclerview.widget.RecyclerView
