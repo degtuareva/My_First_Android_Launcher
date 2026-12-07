@@ -30,6 +30,19 @@ public class EarlyRepaymentActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_early_repayment);
 
+        // ===== НАЧАЛО ВСТАВКИ: Кнопка "Назад" =====
+        // Находим Toolbar
+        com.google.android.material.appbar.MaterialToolbar toolbar = findViewById(R.id.toolbar);
+
+        // Вешаем обработчик на стрелочку "Назад"
+        toolbar.setNavigationOnClickListener(v -> {
+            // Возвращаемся на главный экран
+            android.content.Intent intent = new android.content.Intent(EarlyRepaymentActivity.this, MainActivity.class);
+            intent.setFlags(android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP | android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            startActivity(intent);
+            finish();
+        });
+        // ===== КОНЕЦ ВСТАВКИ =====
         //Находим элементы на экране
         etDebt=findViewById(R.id.etEarlyRemainingDebt);
         etPayment=findViewById(R.id.etEarlyPayment);

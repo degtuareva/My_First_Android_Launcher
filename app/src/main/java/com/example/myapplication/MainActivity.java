@@ -23,7 +23,6 @@ import com.example.myapplication.calculator.PaymentType;
 import com.example.myapplication.database.AppDatabase;
 import com.example.myapplication.database.CalculationEntity;
 
-
 import java.math.BigDecimal;
 
 public class MainActivity extends AppCompatActivity {
@@ -35,7 +34,7 @@ public class MainActivity extends AppCompatActivity {
     private PaymentAdapter adapter;
     private AppDatabase db;
 
-    private final CreditRequestValidator validator=new CreditRequestValidator();
+    private final CreditRequestValidator validator = new CreditRequestValidator();
 
     PaymentCalculatorFactory factory = new PaymentCalculatorFactory(
             new AnnuityPaymentCalculator(),
@@ -47,6 +46,10 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+
+        com.google.android.material.appbar.MaterialToolbar toolbar = findViewById(R.id.toolbarMain);
+        toolbar.setNavigationOnClickListener(v -> finish());
+
 // 2. Инициализируем базу (создается файл на телефоне)
         db = AppDatabase.getInstance(this);
 
@@ -167,8 +170,6 @@ public class MainActivity extends AppCompatActivity {
             tvResult.setText("Ошибка ввода данных.");
         }
     }
-
-
 }
 
 

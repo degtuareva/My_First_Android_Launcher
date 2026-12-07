@@ -6,11 +6,19 @@
     android:orientation="vertical"
     android:padding="16dp">
 
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        app:title="Досрочное погашение"
+        app:navigationIcon="@android:drawable/ic_menu_revert" />
+
+
     <com.google.android.material.textfield.TextInputLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="12dp"
-        android:hint="Остаток долга"
+        android:hint="@string/remaining_debt"
         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox">
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/etEarlyRemainingDebt"
@@ -23,7 +31,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="12dp"
-        android:hint="Сумма досрочного платежа"
+        android:hint="@string/sum_repayment"
         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox">
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/etEarlyPayment"
@@ -36,7 +44,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
 android:layout_marginBottom="12dp"
-    android:hint="Месяц досрочного платежа(с 1)"
+    android:hint="@string/_1"
     style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox">
     <com.google.android.material.textfield.TextInputEditText
         android:id="@+id/etEarlyMonth"
@@ -50,7 +58,7 @@ android:layout_marginBottom="12dp"
         android:layout_width="match_parent"
         android:layout_height="56dp"
         android:layout_marginBottom="16dp"
-        android:text="Рассчитать"
+        android:text="@string/calculate"
         app:cornerRadius="12dp"
         app:backgroundTint="#2E7D32"/>
 

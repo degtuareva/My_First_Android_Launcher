@@ -29,6 +29,26 @@ public class HistoryActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_history);
 
+        // Находим Toolbar
+        com.google.android.material.appbar.MaterialToolbar toolbar = findViewById(R.id.toolbar);
+
+        // Вешаем обработчик на стрелочку "Назад"
+        toolbar.setNavigationOnClickListener(v -> {
+            // 1. Создаем намерение вернуться на главный экран
+            android.content.Intent intent = new android.content.Intent(HistoryActivity.this, MainActivity.class);
+
+            // 2. Очищаем стек Activity (чтобы не было дублей)
+            // FLAG_ACTIVITY_CLEAR_TOP: если MainActivity уже есть в стеке, она откроется, а всё что над ней — закроется
+            // FLAG_ACTIVITY_SINGLE_TOP: не создавать новый экземпляр, если он уже есть
+            intent.setFlags(android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP | android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP);
+
+            // 3. Запускаем MainActivity
+            startActivity(intent);
+
+            // 4. Закрываем текущую HistoryActivity
+            finish();
+        });
+
         // 1. Находим RecyclerView на экране
         recyclerView = findViewById(R.id.recyclerViewHistory);
 

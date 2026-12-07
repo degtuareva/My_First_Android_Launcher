@@ -1,5 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Цвета для СВЕТЛОЙ темы -->
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- Наши новые цвета -->
+    <color name="background">#FFFFFF</color>
+    <color name="surface">#F5F5F5</color>
+    <color name="onBackground">#212121</color>
+    <color name="onSurfaceVariant">#666666</color>
+    <color name="primary">#2E7D32</color>
+    <color name="error">#B00020</color>
 </resources>

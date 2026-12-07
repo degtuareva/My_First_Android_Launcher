@@ -26,16 +26,16 @@
                 android:layout_height="wrap_content"
                 android:textSize="16sp"
                 android:textStyle="bold"
-                android:textColor="#333333"
-                android:text="Сумма: 500 000 ₽" />
+                android:textColor="?attr/colorOnSurface"
+                android:text="@string/_500_000" />
 
             <TextView
                 android:id="@+id/tvHistoryDetails"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textSize="14sp"
-                android:textColor="#666666"
-                android:text="36 мес. • 18.5%" />
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:text="@string/_36_18_5" />
         </LinearLayout>
 
         <ImageButton

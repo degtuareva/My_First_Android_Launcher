@@ -6,6 +6,14 @@
     android:orientation="vertical"
     android:paddingBottom="18dp">
 
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbarMain"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        app:title="Калькулятор кредита"
+        app:navigationIcon="@android:drawable/ic_menu_revert" />
+
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -16,6 +24,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="12dp"
+            android:layout_marginTop="10dp"
             android:hint="@string/label_amount"
             android:maxWidth="300dp"
             style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox">
@@ -106,7 +115,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="24dp"
-        app:cardBackgroundColor="#F8F9FA"
+        app:cardBackgroundColor="?attr/colorSurface"
         app:cardCornerRadius="12dp"
         app:cardElevation="4dp">
 
@@ -117,7 +126,7 @@
             android:gravity="center"
             android:padding="16dp"
             android:text="@string/hint_result"
-            android:textColor="#333333"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="18sp"
             android:textStyle="bold" />
     </com.google.android.material.card.MaterialCardView>
@@ -127,7 +136,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="8dp"
-        android:background="#F0F0F0"
+        android:background="?attr/colorSurface"
         android:orientation="horizontal"
         android:padding="12dp">
 
@@ -137,7 +146,7 @@
             android:layout_weight="1"
             android:gravity="center"
             android:text="@string/col_month"
-            android:textColor="#333333"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="14sp"
             android:textStyle="bold" />
 
@@ -147,7 +156,7 @@
             android:layout_weight="1"
             android:gravity="center"
             android:text="@string/col_payment"
-            android:textColor="#333333"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="14sp"
             android:textStyle="bold" />
 
@@ -157,7 +166,7 @@
             android:layout_weight="1"
             android:gravity="center"
             android:text="@string/col_principal"
-            android:textColor="#333333"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="14sp"
             android:textStyle="bold" />
 
@@ -167,7 +176,7 @@
             android:layout_weight="1"
             android:gravity="center"
             android:text="@string/col_interest"
-            android:textColor="#333333"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="14sp"
             android:textStyle="bold" />
 
@@ -177,7 +186,7 @@
             android:layout_weight="1"
             android:gravity="center"
             android:text="@string/col_remaining"
-            android:textColor="#333333"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="14sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -188,7 +197,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:layout_marginBottom="8dp"
-        android:text="Досрочное погашение"
+        android:text="@string/btn_go_to_early"
         app:backgroundTint="#6200EE" />
 
     <!-- Кнопка перехода в Историю -->
@@ -198,7 +207,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:layout_marginBottom="16dp"
-        android:text="История расчетов"
+        android:text="@string/btn_go_to_history"
         app:backgroundTint="#6200EE" />
 
     <!-- Сам список (RecyclerView) -->
