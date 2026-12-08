@@ -216,4 +216,20 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnGoToComparison"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="Сравнить кредиты"
+        app:backgroundTint="#FF9800" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnGoToReminder"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="Напоминания"
+        app:backgroundTint="#E91E63" />
 </LinearLayout>

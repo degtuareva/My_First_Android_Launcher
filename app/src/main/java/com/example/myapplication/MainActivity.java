@@ -7,18 +7,14 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.example.myapplication.calculator.AnnuityPaymentCalculator;
-import com.example.myapplication.calculator.CreditRequest;
-import com.example.myapplication.calculator.CreditRequestValidator;
 import com.example.myapplication.calculator.CreditSchedule;
-import com.example.myapplication.calculator.DifferentialPaymentCalculator;
-import com.example.myapplication.calculator.PaymentCalculator;
-import com.example.myapplication.calculator.PaymentCalculatorFactory;
 import com.example.myapplication.calculator.PaymentType;
 import com.example.myapplication.database.AppDatabase;
 import com.example.myapplication.database.CalculationEntity;
@@ -34,26 +30,18 @@ public class MainActivity extends AppCompatActivity {
     private PaymentAdapter adapter;
     private AppDatabase db;
 
-    private final CreditRequestValidator validator = new CreditRequestValidator();
+    private CreditViewModel viewModel; // <-- Наш ViewModel
 
-    PaymentCalculatorFactory factory = new PaymentCalculatorFactory(
-            new AnnuityPaymentCalculator(),
-            new DifferentialPaymentCalculator()
-    );
-
-    @SuppressWarnings("AmbiguousMethodCall")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        com.google.android.material.appbar.MaterialToolbar toolbar = findViewById(R.id.toolbarMain);
-        toolbar.setNavigationOnClickListener(v -> finish());
-
-// 2. Инициализируем базу (создается файл на телефоне)
+        // 1. Инициализируем базу и ViewModel
         db = AppDatabase.getInstance(this);
+        viewModel = new ViewModelProvider(this).get(CreditViewModel.class);
 
-        //1Находим элементы на экране
+        // 2. Находим элементы
         etAmount = findViewById(R.id.etAmount);
         etTerm = findViewById(R.id.etTerm);
         etRate = findViewById(R.id.etRate);
@@ -62,125 +50,90 @@ public class MainActivity extends AppCompatActivity {
 
         recyclerView = findViewById(R.id.recyclerViewPayments);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
-        // Инициализируем адаптер пустым списком
         adapter = new PaymentAdapter(new java.util.ArrayList<>());
         recyclerView.setAdapter(adapter);
 
-        String[] types = {"Аннуитентный", "Дифференцированный"};
+        String[] types = {"Аннуитетный", "Дифференцированный"};
         ArrayAdapter<String> spinnerAdapter = new ArrayAdapter<>(
                 this, android.R.layout.simple_spinner_item, types);
         spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spinnerType.setAdapter(spinnerAdapter);
 
+        // 3. Кнопка "Рассчитать" (просто передает данные в ViewModel)
         Button btnCalculate = findViewById(R.id.btnCalculate);
+        btnCalculate.setOnClickListener(v -> {
+            String amountStr = etAmount.getText().toString().replace(",", ".");
+            String termStr = etTerm.getText().toString();
+            String rateStr = etRate.getText().toString().replace(",", ".");
 
-        //2 Вешаем обработчик на кнопку
-        btnCalculate.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                calculateCredit();
+            if (amountStr.isEmpty() || termStr.isEmpty() || rateStr.isEmpty()) {
+                tvResult.setText("ЗАПОЛНИТЕ ВСЕ ПОЛЯ!");
+                return;
+            }
+
+            PaymentType paymentType = (spinnerType.getSelectedItemPosition() == 0)
+                    ? PaymentType.ANNUITY
+                    : PaymentType.DIFFERENTIAL;
+
+            viewModel.calculate(amountStr, termStr, rateStr, paymentType);
+        });
+
+        // 4. НАБЛЮДАЕМ за результатом из ViewModel
+        viewModel.getScheduleResult().observe(this, schedule -> {
+            if (schedule != null) {
+                displayResult(schedule);
             }
         });
 
-        // 1. Находим кнопку
-        Button btnGoToEarly = findViewById(R.id.btnGoToEarly);
-
-// 2. Вешаем на неё обработчик клика
-        btnGoToEarly.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                // Создаем "намерение" перейти в EarlyRepaymentActivity
-                android.content.Intent intent = new android.content.Intent(MainActivity.this, EarlyRepaymentActivity.class);
-                // Запускаем новый экран
-                startActivity(intent);
+        // 5. НАБЛЮДАЕМ за ошибками
+        viewModel.getErrorMessage().observe(this, error -> {
+            if (error != null) {
+                tvResult.setText(error);
             }
         });
 
-        // 1. Находим кнопку "История"
-        Button btnGoToHistory = findViewById(R.id.btnGoToHistory);
+        // --- Кнопки перехода (остаются без изменений) ---
+        findViewById(R.id.btnGoToEarly).setOnClickListener(v ->
+                startActivity(new android.content.Intent(MainActivity.this, EarlyRepaymentActivity.class)));
 
-        // 2. Вешаем обработчик: при нажатии переходим в HistoryActivity
-        btnGoToHistory.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                android.content.Intent intent = new android.content.Intent(MainActivity.this, HistoryActivity.class);
-                startActivity(intent);
-            }
-        });
+        findViewById(R.id.btnGoToHistory).setOnClickListener(v ->
+                startActivity(new android.content.Intent(MainActivity.this, HistoryActivity.class)));
+
+        findViewById(R.id.btnGoToComparison).setOnClickListener(v ->
+                startActivity(new android.content.Intent(MainActivity.this, ComparisonActivity.class)));
+
+        findViewById(R.id.btnGoToReminder).setOnClickListener(v ->
+                startActivity(new android.content.Intent(MainActivity.this, ReminderActivity.class)));
     }
 
-    //Пролучаем строки из полей
-    private void calculateCredit() {
-        String amountStr = etAmount.getText().toString().replace(",", ".");
-        String termStr = etTerm.getText().toString();
-        String rateStr = etRate.getText().toString().replace(",", ".");
+    /**
+     * Метод для отображения результата (вызывается, когда ViewModel присылает данные)
+     */
+    private void displayResult(CreditSchedule schedule) {
+        java.text.NumberFormat format = java.text.NumberFormat.getInstance(
+                new java.util.Locale("ru", "RU")
+        );
+        format.setMaximumFractionDigits(2);
+        format.setMinimumFractionDigits(2);
 
-        if (amountStr.isEmpty() || termStr.isEmpty() || rateStr.isEmpty()) {
-            tvResult.setText("ЗАПОЛНИТЕ ВСЕ ПОЛЯ!");
-            return;
-        }
+        String resultText = "Переплата: " + format.format(schedule.getTotalInterest()) + " ₽\n" +
+                "Общая сумма: " + format.format(schedule.getTotalPayment()) + " ₽";
+        tvResult.setText(resultText);
 
-        try {
-            BigDecimal amount = new BigDecimal(amountStr);
-            int termMonths = Integer.parseInt(termStr);
-            BigDecimal rate = new BigDecimal(rateStr);
+        adapter.updateData(schedule.getPayments());
 
-            PaymentType paymentType;
-            if (spinnerType.getSelectedItemPosition() == 0) {
-                paymentType = PaymentType.ANNUITY;
-            } else {
-                paymentType = PaymentType.DIFFERENTIAL;
-            }
-            CreditRequest request = new CreditRequest(amount, termMonths, rate, paymentType);
-            validator.validate(request);
+        // Сохраняем в базу
+        CalculationEntity entity = new CalculationEntity(
+                etAmount.getText().toString(),
+                Integer.parseInt(etTerm.getText().toString()),
+                etRate.getText().toString(),
+                (spinnerType.getSelectedItemPosition() == 0) ? "ANNUITY" : "DIFFERENTIAL",
+                System.currentTimeMillis()
+        );
+        db.calculationDao().insert(entity);
 
-            PaymentCalculator calculator = factory.getCalculator(paymentType);
-            CreditSchedule schedule = calculator.calculate(request);
-
-            // Вывод результата
-            java.text.NumberFormat format = java.text.NumberFormat.getInstance(
-                    new java.util.Locale("ru", "RU")
-            );
-            format.setMaximumFractionDigits(2);
-            format.setMinimumFractionDigits(2);
-            String resultText = "Переплата: " + format.format(schedule.getTotalInterest()) + " ₽\n" +
-                    "Общая сумма: " + format.format(schedule.getTotalPayment()) + " ₽";
-            tvResult.setText(resultText);
-
-            // Обновляем таблицу
-            adapter.updateData(schedule.getPayments());
-
-            // Сохраняем в локальную базу ТОЛЬКО ЕСЛИ ВСЁ ПРОШЛО УСПЕШНО
-            CalculationEntity entity = new CalculationEntity(
-                    amountStr,
-                    termMonths,
-                    rateStr,
-                    paymentType.name(),
-                    System.currentTimeMillis()
-            );
-            db.calculationDao().insert(entity);
-
-            // Прячем клавиатуру
-            android.view.inputmethod.InputMethodManager imm = (android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
-            if (imm != null) imm.hideSoftInputFromWindow(tvResult.getWindowToken(), 0);
-
-        } catch (IllegalArgumentException e) {
-            tvResult.setText("Ошибка: " + e.getMessage());
-        } catch (Exception e) {
-            tvResult.setText("Ошибка ввода данных.");
-        }
+        // Прячем клавиатуру
+        android.view.inputmethod.InputMethodManager imm = (android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+        if (imm != null) imm.hideSoftInputFromWindow(tvResult.getWindowToken(), 0);
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
