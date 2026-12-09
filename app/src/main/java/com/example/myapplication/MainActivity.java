@@ -18,6 +18,14 @@ import com.example.myapplication.calculator.CreditSchedule;
 import com.example.myapplication.calculator.PaymentType;
 import com.example.myapplication.database.AppDatabase;
 import com.example.myapplication.database.CalculationEntity;
+import com.github.mikephil.charting.charts.LineChart;
+import com.github.mikephil.charting.components.XAxis;
+import com.github.mikephil.charting.data.Entry;
+import com.github.mikephil.charting.data.LineData;
+import com.github.mikephil.charting.data.LineDataSet;
+import com.github.mikephil.charting.formatter.IndexAxisValueFormatter;
+import java.util.ArrayList;
+import java.util.List;
 
 import java.math.BigDecimal;
 
@@ -29,6 +37,7 @@ public class MainActivity extends AppCompatActivity {
     private RecyclerView recyclerView;
     private PaymentAdapter adapter;
     private AppDatabase db;
+    private LineChart lineChart;
 
     private CreditViewModel viewModel; // <-- Наш ViewModel
 
@@ -49,6 +58,7 @@ public class MainActivity extends AppCompatActivity {
         spinnerType = findViewById(R.id.spinnerType);
 
         recyclerView = findViewById(R.id.recyclerViewPayments);
+        lineChart = findViewById(R.id.lineChart);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         adapter = new PaymentAdapter(new java.util.ArrayList<>());
         recyclerView.setAdapter(adapter);
@@ -111,7 +121,50 @@ public class MainActivity extends AppCompatActivity {
             // Если нажат "Калькулятор" — ничего не делаем, мы уже тут
             return id == R.id.nav_calculator;
         });
-    } // Конец onCreate
+    }
+
+        private void displayChart (CreditSchedule schedule){
+            List<Entry> entries = new ArrayList<>();
+            List<String> months = new ArrayList<>();
+
+            // Проходим по всем платежам и берем остаток долга
+            for (int i = 0; i < schedule.getPayments().size(); i++) {
+                float remainingDebt = schedule.getPayments().get(i).getRemainingDebt().floatValue();
+                entries.add(new Entry(i, remainingDebt));
+                months.add(String.valueOf(i + 1)); // Месяцы (1, 2, 3...)
+            }
+
+            // Настраиваем данные
+            LineDataSet dataSet = new LineDataSet(entries, "Остаток долга");
+            dataSet.setColor(0xFF2E7D32); // Зеленый цвет линии
+            dataSet.setLineWidth(2f);
+            dataSet.setCircleRadius(4f);
+            dataSet.setCircleColor(0xFF2E7D32);
+            dataSet.setDrawFilled(true); // Заливка под линией
+            dataSet.setFillColor(0xFF2E7D32);
+            dataSet.setFillAlpha(50); // Прозрачность заливки
+
+            LineData lineData = new LineData(dataSet);
+            lineChart.setData(lineData);
+
+            // Настраиваем оси
+            XAxis xAxis = lineChart.getXAxis();
+            xAxis.setValueFormatter(new IndexAxisValueFormatter(months));
+            xAxis.setPosition(XAxis.XAxisPosition.BOTTOM);
+            xAxis.setGranularity(1f);
+            xAxis.setDrawGridLines(false);
+
+            // Прячем правую ось (она не нужна)
+            lineChart.getAxisRight().setEnabled(false);
+
+            // Анимация при появлении
+            lineChart.animateY(1000);
+
+            // Обновляем график
+            lineChart.invalidate();
+        }
+
+
 
     /**
      * Метод для отображения результата (вызывается, когда ViewModel присылает данные)
@@ -128,6 +181,8 @@ public class MainActivity extends AppCompatActivity {
         tvResult.setText(resultText);
 
         adapter.updateData(schedule.getPayments());
+        // Обновляем график
+        displayChart(schedule);
 
         // Сохраняем в базу
         CalculationEntity entity = new CalculationEntity(

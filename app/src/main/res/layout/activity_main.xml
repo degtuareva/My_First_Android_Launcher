@@ -136,7 +136,15 @@
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/recyclerViewPayments"
                 android:layout_width="match_parent"
-                android:layout_height="300dp" /> <!-- Фиксированная высота, чтобы прокручивалось -->
+                android:layout_height="300dp" />
+            <!-- Фиксированная высота, чтобы прокручивалось -->
+            <!-- ГРАФИК ОСТАТКА ДОЛГА -->
+            <com.github.mikephil.charting.charts.LineChart
+                android:id="@+id/lineChart"
+                android:layout_width="match_parent"
+                android:layout_height="250dp"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="16dp" />
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
