@@ -1,6 +1,9 @@
 package com.example.myapplication;
 
 import android.os.Bundle;
+import android.widget.Button;
+import android.widget.Toast;
+
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -31,6 +34,8 @@ public class HistoryActivity extends AppCompatActivity {
 
         // Находим Toolbar
         com.google.android.material.appbar.MaterialToolbar toolbar = findViewById(R.id.toolbar);
+        Button btnExport = findViewById(R.id.btnExportCsv);
+        btnExport.setOnClickListener(v -> exportToCsv());
 
         // Вешаем обработчик на стрелочку "Назад"
         toolbar.setNavigationOnClickListener(v -> {
@@ -76,6 +81,67 @@ public class HistoryActivity extends AppCompatActivity {
 
         // 6. Загружаем данные из базы
         loadHistory();
+    }
+
+    private void exportToCsv() {
+        // 1. Получаем данные из базы
+        List<CalculationEntity> history = db.calculationDao().getAllCalculations();
+
+        if (history.isEmpty()) {
+            Toast.makeText(this, "История пуста", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        // 2. Формируем CSV-строку
+        StringBuilder csv = new StringBuilder();
+        csv.append("ID;Сумма;Срок;Ставка;Тип;Дата\n"); // Заголовки
+
+        for (CalculationEntity item : history) {
+            csv.append(item.getId()).append(";")
+                    .append(item.getAmount()).append(";")
+                    .append(item.getTermMonths()).append(";")
+                    .append(item.getAnnualRate()).append(";")
+                    .append(item.getPaymentType()).append(";")
+                    .append(new java.text.SimpleDateFormat("dd.MM.yyyy HH:mm", java.util.Locale.getDefault())
+                            .format(new java.util.Date(item.getCreatedAt())))
+                    .append("\n");
+        }
+
+        // 3. Сохраняем в файл
+        try {
+            // Создаем файл в кэше приложения
+            java.io.File cacheDir = new java.io.File(getCacheDir(), "exports");
+            if (!cacheDir.exists()) cacheDir.mkdirs();
+
+            java.io.File file = new java.io.File(cacheDir, "credit_history.csv");
+            java.io.FileWriter writer = new java.io.FileWriter(file);
+            writer.write(csv.toString());
+            writer.close();
+
+            // 4. Открываем диалог "Поделиться"
+            shareFile(file);
+
+        } catch (Exception e) {
+            Toast.makeText(this, "Ошибка сохранения: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void shareFile(java.io.File file) {
+        // Получаем URI через FileProvider
+        android.net.Uri uri = androidx.core.content.FileProvider.getUriForFile(
+                this,
+                getPackageName() + ".fileprovider",
+                file
+        );
+
+        // Создаем Intent для отправки файла
+        android.content.Intent intent = new android.content.Intent(android.content.Intent.ACTION_SEND);
+        intent.setType("text/csv");
+        intent.putExtra(android.content.Intent.EXTRA_STREAM, uri);
+        intent.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+
+        // Показываем системный диалог выбора приложения (Telegram, Excel, Почта)
+        startActivity(android.content.Intent.createChooser(intent, "Отправить CSV"));
     }
 
     /**

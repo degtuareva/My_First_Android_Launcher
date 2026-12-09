@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_calculator"
+        android:icon="@drawable/calculator"
+        android:title="Калькулятор" />
+    <item
+        android:id="@+id/nav_history"
+        android:icon="@drawable/history"
+        android:title="История" />
+    <item
+        android:id="@+id/nav_compare"
+        android:icon="@drawable/compare"
+        android:title="Сравнение" />
+    <item
+        android:id="@+id/nav_reminders"
+        android:icon="@drawable/calendar"
+        android:title="Напоминания" />
+</menu>

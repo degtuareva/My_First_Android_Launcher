@@ -92,19 +92,26 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        // --- Кнопки перехода (остаются без изменений) ---
-        findViewById(R.id.btnGoToEarly).setOnClickListener(v ->
-                startActivity(new android.content.Intent(MainActivity.this, EarlyRepaymentActivity.class)));
+        // --- НАСТРОЙКА НИЖНЕЙ ПАНЕЛИ НАВИГАЦИИ ---
+        com.google.android.material.bottomnavigation.BottomNavigationView bottomNav = findViewById(R.id.bottomNavigation);
 
-        findViewById(R.id.btnGoToHistory).setOnClickListener(v ->
-                startActivity(new android.content.Intent(MainActivity.this, HistoryActivity.class)));
+        bottomNav.setOnItemSelectedListener(item -> {
+            int id = item.getItemId();
 
-        findViewById(R.id.btnGoToComparison).setOnClickListener(v ->
-                startActivity(new android.content.Intent(MainActivity.this, ComparisonActivity.class)));
-
-        findViewById(R.id.btnGoToReminder).setOnClickListener(v ->
-                startActivity(new android.content.Intent(MainActivity.this, ReminderActivity.class)));
-    }
+            if (id == R.id.nav_history) {
+                startActivity(new android.content.Intent(MainActivity.this, HistoryActivity.class));
+                return true;
+            } else if (id == R.id.nav_compare) {
+                startActivity(new android.content.Intent(MainActivity.this, ComparisonActivity.class));
+                return true;
+            } else if (id == R.id.nav_reminders) {
+                startActivity(new android.content.Intent(MainActivity.this, ReminderActivity.class));
+                return true;
+            }
+            // Если нажат "Калькулятор" — ничего не делаем, мы уже тут
+            return id == R.id.nav_calculator;
+        });
+    } // Конец onCreate
 
     /**
      * Метод для отображения результата (вызывается, когда ViewModel присылает данные)

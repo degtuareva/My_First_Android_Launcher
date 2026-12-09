@@ -1,6 +1,7 @@
 package com.example.myapplication.database;
 
 import androidx.room.Entity;
+import androidx.room.Ignore;
 import androidx.room.PrimaryKey;
 
 @Entity(tableName = "calculations")
@@ -18,7 +19,7 @@ public class CalculationEntity {
     // Пустой конструктор нужен для Room
     public CalculationEntity() {
     }
-
+    @Ignore
     public CalculationEntity(String amount, int termMonths, String annualRate, String paymentType, long createdAt) {
         this.amount = amount;
         this.termMonths = termMonths;

@@ -17,11 +17,11 @@
     <string name="col_remaining">Остаток</string>
     <string name="btn_go_to_early">Досрочное погашение</string>
     <string name="btn_go_to_history">История расчетов</string>
-    <string name="_500_000">Сумма: 500 000 ₽</string>
-    <string name="_36_18_5">36 мес. • 18.5%</string>
+    <string name="default_display_amount">Сумма: 500 000 ₽</string>
+    <string name="default_display_details">36 мес. • 18.5%</string>
     <string name="remaining_debt">Остаток долга</string>
     <string name="pay_history">История расчетов</string>
     <string name="sum_repayment">Сумма досрочного платежа</string>
-    <string name="_1">Месяц досрочного платежа(с 1)</string>
+    <string name="hint_early_month">Месяц досрочного платежа(с 1)</string>
     <string name="calculate">Рассчитать</string>
 </resources>

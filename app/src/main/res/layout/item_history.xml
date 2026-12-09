@@ -27,7 +27,7 @@
                 android:textSize="16sp"
                 android:textStyle="bold"
                 android:textColor="?attr/colorOnSurface"
-                android:text="@string/_500_000" />
+                android:text="@string/default_display_amount" />
 
             <TextView
                 android:id="@+id/tvHistoryDetails"
@@ -35,7 +35,7 @@
                 android:layout_height="wrap_content"
                 android:textSize="14sp"
                 android:textColor="?attr/colorOnSurfaceVariant"
-                android:text="@string/_36_18_5" />
+                android:text="@string/default_display_details" />
         </LinearLayout>
 
         <ImageButton
