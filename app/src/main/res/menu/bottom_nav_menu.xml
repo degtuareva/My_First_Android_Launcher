@@ -16,4 +16,7 @@
         android:id="@+id/nav_reminders"
         android:icon="@drawable/calendar"
         android:title="Напоминания" />
+    <item
+        android:id="@+id/nav_early"
+        android:title="Досрочно" />
 </menu>

@@ -24,4 +24,30 @@
     <string name="sum_repayment">Сумма досрочного платежа</string>
     <string name="hint_early_month">Месяц досрочного платежа(с 1)</string>
     <string name="calculate">Рассчитать</string>
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
+    <string name="payToEarly">Досрочное погашение</string>
+    <string name="number_1">Вариант 1</string>
+    <string name="result">Сумма</string>
+    <string name="number_2">Вариант 2</string>
+    <string name="type_pay_result_1">Тип платежа (Вариант 1)</string>
+    <string name="type_pay_result_2">Тип платежа (Вариант 2)</string>
+    <string name="rate_2">Ставка (%)</string>
+    <string name="rate_1">Ставка (%)</string>
+    <string name="sum">Сумма</string>
+    <string name="repayment_month">Срок (мес)</string>
+    <string name="or">Сравнить</string>
+    <string name="repayment_month_1">Срок (мес)</string>
+    <string name="go_to_early">Досрочное погашение</string>
+    <string name="pay_history_1">История расчетов</string>
+    <string name="not_go_to_early">У вас пока нет расчетов</string>
+    <string name="export_to_pdf">Экспорт в PDF</string>
+    <string name="title">Название</string>
+    <string name="sms">Сообщение</string>
+    <string name="enter_time">Выбрать время (через 10 сек)</string>
+    <string name="save_pick">Сохранить напоминание</string>
+    <string name="create_pick">Создать напоминание</string>
+    <string name="Credit_calculate">Кредитный помощник</string>
+    <string name="enter_two_type_enter_or">Введите два варианта и нажмите «Сравнить»</string>
+    <string name="not_pick">У вас пока нет напоминаний</string>
 </resources>
