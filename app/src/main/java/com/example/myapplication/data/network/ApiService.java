@@ -5,8 +5,9 @@ import com.example.myapplication.data.model.CalculationRequest;
 import com.example.myapplication.data.model.CalculationResponse;
 import com.example.myapplication.data.model.EarlyRepaymentRequest;
 import com.example.myapplication.data.model.EarlyRepaymentResponse;
+import com.example.myapplication.data.model.HistoryResponse;
 import com.example.myapplication.data.model.LoginRequest;
-import com.example.myapplication.database.CalculationEntity;
+import com.example.myapplication.data.model.RegisterRequest;
 
 import java.util.List;
 
@@ -24,11 +25,6 @@ public interface ApiService {
             @Body CalculationRequest request
     );
 
-   // @GET("/api/mini-app/history")
-   // Call<List<CalculationResponse>> loadHistory(
-       //     @Header("Authorization") String token
-  //  );
-
     @POST("/api/mini-app/calculations/early-repayment")
     Call<EarlyRepaymentResponse> calculateEarlyRepayment(
             @Header("Authorization") String token,
@@ -36,10 +32,13 @@ public interface ApiService {
     );
 
     @GET("/api/mini-app/history")
-    Call<List<CalculationEntity>>loadHistory(
-            @Header("Authorization")String token
+    Call<List<HistoryResponse>> loadHistory(
+            @Header("Authorization") String token
     );
 
     @POST("/api/auth/login")
-    Call<AuthResponse>login(@Body LoginRequest request);
+    Call<AuthResponse> login(@Body LoginRequest request);
+
+    @POST("/api/auth/register")
+    Call<AuthResponse> register(@Body RegisterRequest request);
 }

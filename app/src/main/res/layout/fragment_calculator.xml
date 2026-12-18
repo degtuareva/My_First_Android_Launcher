@@ -15,10 +15,25 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/Credit_calculate"
-            android:textSize="24sp"
+            android:textSize="22sp"
             android:textStyle="bold"
             android:textColor="?attr/colorOnBackground"
             android:layout_marginBottom="16dp"/>
+
+    <!-- КАРТОЧКА С ФОРМОЙ ВВОДА -->
+    <com.google.android.material.card.MaterialCardView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"
+        app:cardCornerRadius="16dp"
+        app:cardElevation="2dp"
+        app:cardBackgroundColor="?attr/colorSurface">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
 
         <!-- Поле: Сумма -->
         <com.google.android.material.textfield.TextInputLayout
@@ -27,6 +42,7 @@
             android:layout_marginBottom="12dp"
             android:hint="@string/label_amount"
             style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etAmount"
                 android:layout_width="match_parent"
@@ -42,6 +58,7 @@
             android:layout_marginBottom="12dp"
             android:hint="@string/label_term"
             style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etTerm"
                 android:layout_width="match_parent"
@@ -57,6 +74,7 @@
             android:layout_marginBottom="12dp"
             android:hint="@string/label_rate"
             style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etRate"
                 android:layout_width="match_parent"
@@ -86,8 +104,10 @@
             android:layout_marginBottom="16dp"
             android:text="@string/btn_calculate"
             android:textSize="18sp"
-            app:backgroundTint="#2E7D32"
+            app:backgroundTint="?attr/colorPrimary"
             app:cornerRadius="12dp" />
+    </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
         <!-- Карточка с результатом -->
         <com.google.android.material.card.MaterialCardView
@@ -96,7 +116,7 @@
             android:layout_marginBottom="16dp"
             app:cardBackgroundColor="?attr/colorSurface"
             app:cardCornerRadius="12dp"
-            app:cardElevation="4dp">
+            app:cardElevation="2dp">
             <TextView
                 android:id="@+id/tvResult"
                 android:layout_width="match_parent"
@@ -108,6 +128,7 @@
                 android:textSize="18sp"
                 android:textStyle="bold" />
         </com.google.android.material.card.MaterialCardView>
+
         <!-- Кнопка перехода на экран Досрочного погашения -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnGoToEarly"
@@ -116,7 +137,7 @@
             android:layout_marginTop="8dp"
             android:layout_marginBottom="16dp"
             android:text="@string/payToEarly"
-            app:backgroundTint="#6200EE" />
+            app:backgroundTint="?attr/colorPrimary" />
 
         <!-- Заголовки таблицы -->
         <LinearLayout

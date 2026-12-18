@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Цвета для ТЁМНОЙ темы -->
-    <color name="background">#121212</color>
-    <color name="surface">#1E1E1E</color>
-    <color name="onBackground">#E0E0E0</color>
-    <color name="onSurfaceVariant">#AAAAAA</color>
+    <color name="background">#0F1216</color>
+    <color name="surface">#1A1F26</color>
+    <color name="onBackground">#E8EAED</color>
+    <color name="onSurface">#E8EAED</color>
+    <color name="onSurfaceVariant">#9AA0A6</color>
     <color name="primary">#4CAF50</color>
-    <color name="error">#CF6679</color>
+    <color name="primaryVariant">#388E3C</color>
+    <color name="error">#EF5350</color>
 </resources>

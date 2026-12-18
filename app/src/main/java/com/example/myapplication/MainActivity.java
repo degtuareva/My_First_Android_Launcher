@@ -18,10 +18,10 @@ public class MainActivity extends AppCompatActivity {
 
         BottomNavigationView bottomNav = findViewById(R.id.bottomNavigation);
 
-        // По умолчанию открываем калькулятор (только при первом запуске)
+        // По умолчанию открываем заставку(только при первом запуске)
         if (savedInstanceState == null) {
             getSupportFragmentManager().beginTransaction()
-                    .replace(R.id.fragmentContainer, new CalculatorFragment())
+                    .replace(R.id.fragmentContainer, new WelcomeFragment())
                     .commit();
         }
 

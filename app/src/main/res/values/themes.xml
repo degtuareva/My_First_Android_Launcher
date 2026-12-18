@@ -2,7 +2,7 @@
     <style name="Theme.MyApplication" parent="Theme.MaterialComponents.DayNight.NoActionBar">
         <!-- Основные цвета -->
         <item name="colorPrimary">@color/primary</item>
-        <item name="colorPrimaryVariant">@color/primary</item>
+        <item name="colorPrimaryVariant">@color/primaryVariant</item>
         <item name="colorOnPrimary">@android:color/white</item>
 
         <!-- Фон и поверхности -->
@@ -10,7 +10,7 @@
         <item name="colorSurface">@color/surface</item>
 
         <!-- Цвета текста (ВАЖНО: оба атрибута!) -->
-        <item name="colorOnSurface">@color/onBackground</item>
+        <item name="colorOnSurface">@color/onSurface</item>
         <item name="colorOnSurfaceVariant">@color/onSurfaceVariant</item> <!-- ВОТ ЭТА СТРОКА -->
 
         <!-- Текст -->
