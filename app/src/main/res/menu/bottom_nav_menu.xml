@@ -18,5 +18,6 @@
         android:title="Напоминания" />
     <item
         android:id="@+id/nav_early"
+        android:icon="@drawable/ic_early"
         android:title="Досрочно" />
 </menu>
