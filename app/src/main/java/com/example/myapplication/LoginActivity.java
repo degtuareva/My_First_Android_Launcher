@@ -13,10 +13,12 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.myapplication.data.model.AuthResponse;
+import com.example.myapplication.data.model.FcmTokenRequest;
 import com.example.myapplication.data.model.LoginRequest;
 import com.example.myapplication.data.model.RegisterRequest;
 import com.example.myapplication.data.network.ApiService;
 import com.example.myapplication.data.network.RetrofitClient;
+import com.google.firebase.messaging.FirebaseMessaging;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -102,6 +104,29 @@ public class LoginActivity extends AppCompatActivity {
                                 .apply();
 
                         Toast.makeText(LoginActivity.this, "Регистрация успешна!", Toast.LENGTH_SHORT).show();
+                        // Получаем FCM-токен и отправляем на сервер
+                        FirebaseMessaging.getInstance().getToken().addOnCompleteListener(task -> {
+                            if (task.isSuccessful()) {
+                                String fcmToken = task.getResult();
+                                getSharedPreferences("fcm", MODE_PRIVATE)
+                                        .edit().putString("fcm_token", fcmToken).apply();
+
+                                String jwt = getSharedPreferences("user", MODE_PRIVATE).getString("jwt_token", null);
+                                if (jwt != null) {
+                                    ApiService api = RetrofitClient.getApiService();
+                                    api.saveFcmToken("Bearer " + jwt, new FcmTokenRequest(fcmToken)).enqueue(new Callback<Void>() {
+                                        @Override
+                                        public void onResponse(Call<Void> call, Response<Void> response) {
+                                            android.util.Log.d("FCM", "Токен отправлен: " + response.code());
+                                        }
+                                        @Override
+                                        public void onFailure(Call<Void> call, Throwable t) {
+                                            android.util.Log.e("FCM", "Ошибка: " + t.getMessage());
+                                        }
+                                    });
+                                }
+                            }
+                        });
                         startActivity(new Intent(LoginActivity.this, MainActivity.class));
                         finish();
                     } else {

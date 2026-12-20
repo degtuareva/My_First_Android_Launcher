@@ -45,6 +45,8 @@ public class CalculatorFragment extends Fragment {
     private CreditViewModel viewModel;
     private LineChart lineChart;
 
+    private CreditSchedule lastSchedule; // последний рассчитанный график
+
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
@@ -115,6 +117,15 @@ public class CalculatorFragment extends Fragment {
                 tvResult.setText(error);
             }
         });
+        // Кнопка экспорта в PDF
+        Button btnExportPdf = view.findViewById(R.id.btnExportPdf);
+        btnExportPdf.setOnClickListener(v -> {
+            if (lastSchedule != null) {
+                exportToPdf(lastSchedule);
+            } else {
+                android.widget.Toast.makeText(requireContext(), "Сначала рассчитайте кредит", android.widget.Toast.LENGTH_SHORT).show();
+            }
+        });
 
         return view;
     }
@@ -167,6 +178,7 @@ public class CalculatorFragment extends Fragment {
                     .setDuration(600)
                     .start();
         }
+        lastSchedule=schedule;
     }
 
     private void displayChart(CreditSchedule schedule) {
@@ -204,5 +216,109 @@ public class CalculatorFragment extends Fragment {
         lineChart.getAxisRight().setEnabled(false);
         lineChart.animateY(1000);
         lineChart.invalidate();
+    }
+    // Экспорт графика платежей в PDF
+    private void exportToPdf(CreditSchedule schedule) {
+        try {
+            // 1. Создаём PDF-документ (A4: 595x842 пунктов)
+            android.graphics.pdf.PdfDocument pdfDocument = new android.graphics.pdf.PdfDocument();
+            android.graphics.pdf.PdfDocument.PageInfo pageInfo =
+                    new android.graphics.pdf.PdfDocument.PageInfo.Builder(595, 842, 1).create();
+            android.graphics.pdf.PdfDocument.Page page = pdfDocument.startPage(pageInfo);
+
+            android.graphics.Canvas canvas = page.getCanvas();
+            android.graphics.Paint paint = new android.graphics.Paint();
+            paint.setColor(android.graphics.Color.BLACK);
+
+            // 2. Заголовок
+            paint.setTextSize(20);
+            paint.setFakeBoldText(true);
+            canvas.drawText("График платежей по кредиту", 40, 50, paint);
+
+            // 3. Таблица (кратко: месяц, платёж, остаток)
+            paint.setTextSize(11);
+            paint.setFakeBoldText(false);
+            int y = 90;
+            canvas.drawText("Мес. | Платёж | Остаток", 40, y, paint);
+            y += 18;
+            canvas.drawLine(40, y - 10, 555, y - 10, paint);
+
+            for (int i = 0; i < schedule.getPayments().size(); i++) {
+                if (y > 380) break; // оставляем место для графика
+                com.example.myapplication.calculator.Payment p = schedule.getPayments().get(i);
+                String line = p.getMonth() + " | " + p.getTotalPayment() + " | " + p.getRemainingDebt();
+                canvas.drawText(line, 40, y, paint);
+                y += 18;
+            }
+
+            // 4. Векторный график через LineChart
+            LineChart pdfChart = new LineChart(requireContext());
+            List<Entry> entries = new ArrayList<>();
+            for (int i = 0; i < schedule.getPayments().size(); i++) {
+                float remaining = schedule.getPayments().get(i).getRemainingDebt().floatValue();
+                entries.add(new Entry(i, remaining));
+            }
+
+            LineDataSet dataSet = new LineDataSet(entries, "Остаток долга");
+            dataSet.setColor(0xFF2E7D32);
+            dataSet.setLineWidth(2f);
+            dataSet.setCircleRadius(3f);
+            dataSet.setCircleColor(0xFF2E7D32);
+            dataSet.setDrawFilled(true);
+            dataSet.setFillColor(0xFF2E7D32);
+            dataSet.setFillAlpha(50);
+
+            LineData lineData = new LineData(dataSet);
+            pdfChart.setData(lineData);
+            pdfChart.getAxisRight().setEnabled(false);
+            pdfChart.getDescription().setEnabled(false);
+
+            // 5. Измеряем, раскладываем и рисуем график на Canvas PDF
+            int chartWidth = 515;  // ширина страницы минус отступы
+            int chartHeight = 300;
+            pdfChart.measure(
+                    android.view.View.MeasureSpec.makeMeasureSpec(chartWidth, android.view.View.MeasureSpec.EXACTLY),
+                    android.view.View.MeasureSpec.makeMeasureSpec(chartHeight, android.view.View.MeasureSpec.EXACTLY)
+            );
+            pdfChart.layout(0, 0, pdfChart.getMeasuredWidth(), pdfChart.getMeasuredHeight());
+
+            canvas.save();
+            canvas.translate(40, 420); // позиция графика на странице
+            pdfChart.draw(canvas);
+            canvas.restore();
+
+            pdfDocument.finishPage(page);
+
+            // 6. Сохраняем в файл
+            java.io.File cacheDir = new java.io.File(requireContext().getCacheDir(), "exports");
+            if (!cacheDir.exists()) cacheDir.mkdirs();
+            java.io.File file = new java.io.File(cacheDir, "credit_schedule.pdf");
+
+            java.io.FileOutputStream fos = new java.io.FileOutputStream(file);
+            pdfDocument.writeTo(fos);
+            fos.close();
+            pdfDocument.close();
+
+            // 7. Открываем диалог «Поделиться»
+            shareFile(file);
+
+        } catch (Exception e) {
+            android.widget.Toast.makeText(requireContext(), "Ошибка PDF: " + e.getMessage(), android.widget.Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void shareFile(java.io.File file) {
+        android.net.Uri uri = androidx.core.content.FileProvider.getUriForFile(
+                requireContext(),
+                requireContext().getPackageName() + ".fileprovider",
+                file
+        );
+
+        android.content.Intent intent = new android.content.Intent(android.content.Intent.ACTION_SEND);
+        intent.setType("application/pdf");
+        intent.putExtra(android.content.Intent.EXTRA_STREAM, uri);
+        intent.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+
+        startActivity(android.content.Intent.createChooser(intent, "Отправить PDF"));
     }
 }

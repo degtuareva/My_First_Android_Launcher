@@ -5,6 +5,7 @@ import com.example.myapplication.data.model.CalculationRequest;
 import com.example.myapplication.data.model.CalculationResponse;
 import com.example.myapplication.data.model.EarlyRepaymentRequest;
 import com.example.myapplication.data.model.EarlyRepaymentResponse;
+import com.example.myapplication.data.model.FcmTokenRequest;
 import com.example.myapplication.data.model.HistoryResponse;
 import com.example.myapplication.data.model.LoginRequest;
 import com.example.myapplication.data.model.RegisterRequest;
@@ -41,4 +42,9 @@ public interface ApiService {
 
     @POST("/api/auth/register")
     Call<AuthResponse> register(@Body RegisterRequest request);
+    @POST("/api/mini-app/user/fcm-token")
+    Call<Void> saveFcmToken(
+            @Header("Authorization") String token,
+            @Body FcmTokenRequest request
+    );
 }

@@ -50,4 +50,18 @@
     <string name="Credit_calculate">Кредитный помощник</string>
     <string name="enter_two_type_enter_or">Введите два варианта и нажмите «Сравнить»</string>
     <string name="not_pick">У вас пока нет напоминаний</string>
+    <string name="email">Email</string>
+    <string name="password">Пароль</string>
+    <string name="logo">Логотип</string>
+    <string name="credit_assistant">Кредитный помощник</string>
+    <string name="enter_or_registration">Войдите или зарегистрируйтесь</string>
+    <string name="enter">Войти</string>
+    <string name="registration">Регистрация</string>
+    <string name="save_reminder">Сохранить напоминание</string>
+    <string name="you_not_have_reminder">У вас пока нет напоминаний</string>
+    <string name="choose_a_time">Выбрать время (через 10 сек)</string>
+    <string name="message">Сообщение</string>
+    <string name="title_name">Название</string>
+    <string name="reminder_of_pay">Напоминание о платеже</string>
+    <string name="export_pdf">Экспорт в PDF</string>
 </resources>
