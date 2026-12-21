@@ -1,7 +1,5 @@
 package com.example.myapplication;
 
-import static androidx.core.content.ContentProviderCompat.requireContext;
-
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
@@ -48,7 +46,6 @@ public class LoginActivity extends AppCompatActivity {
                 return;
             }
 
-            // Отправляем запрос на сервер
             ApiService api = RetrofitClient.getApiService();
             api.login(new LoginRequest(email, password)).enqueue(new Callback<AuthResponse>() {
                 @Override
@@ -56,16 +53,40 @@ public class LoginActivity extends AppCompatActivity {
                     if (response.isSuccessful() && response.body() != null) {
                         AuthResponse auth = response.body();
 
-                        // Сохраняем токен и имя пользователя
                         SharedPreferences prefs = getSharedPreferences("user", MODE_PRIVATE);
                         prefs.edit()
                                 .putString("jwt_token", auth.getToken())
                                 .putString("first_name", auth.getFirstName() != null ? auth.getFirstName() : "Пользователь")
                                 .apply();
+                        android.util.Log.d("JWT", "Токен: " + auth.getToken());
+
+                        // Отправляем FCM-токен на сервер
+                        FirebaseMessaging.getInstance().getToken().addOnCompleteListener(task -> {
+                            if (task.isSuccessful()) {
+                                String fcmToken = task.getResult();
+                                getSharedPreferences("fcm", MODE_PRIVATE)
+                                        .edit().putString("fcm_token", fcmToken).apply();
+
+                                String jwt = getSharedPreferences("user", MODE_PRIVATE).getString("jwt_token", null);
+                                if (jwt != null) {
+                                    ApiService apiFcm = RetrofitClient.getApiService();
+                                    apiFcm.saveFcmToken("Bearer " + jwt, new FcmTokenRequest(fcmToken)).enqueue(new Callback<Void>() {
+                                        @Override
+                                        public void onResponse(Call<Void> call, Response<Void> response) {
+                                            android.util.Log.d("FCM", "Токен отправлен: " + response.code());
+                                        }
+
+                                        @Override
+                                        public void onFailure(Call<Void> call, Throwable t) {
+                                            android.util.Log.e("FCM", "Ошибка: " + t.getMessage());
+                                        }
+                                    });
+                                }
+                            }
+                        });
 
                         Toast.makeText(LoginActivity.this, "Добро пожаловать!", Toast.LENGTH_SHORT).show();
 
-                        // Переходим на главный экран
                         startActivity(new Intent(LoginActivity.this, MainActivity.class));
                         finish();
                     } else {
@@ -79,6 +100,7 @@ public class LoginActivity extends AppCompatActivity {
                 }
             });
         });
+
         Button btnRegister = findViewById(R.id.btnRegister);
         btnRegister.setOnClickListener(v -> {
             String email = etEmail.getText().toString().trim();
@@ -97,14 +119,14 @@ public class LoginActivity extends AppCompatActivity {
                 public void onResponse(Call<AuthResponse> call, Response<AuthResponse> response) {
                     if (response.isSuccessful() && response.body() != null) {
                         AuthResponse auth = response.body();
+
                         SharedPreferences prefs = getSharedPreferences("user", MODE_PRIVATE);
                         prefs.edit()
                                 .putString("jwt_token", auth.getToken())
                                 .putString("first_name", auth.getFirstName() != null ? auth.getFirstName() : firstName)
                                 .apply();
 
-                        Toast.makeText(LoginActivity.this, "Регистрация успешна!", Toast.LENGTH_SHORT).show();
-                        // Получаем FCM-токен и отправляем на сервер
+                        // Отправляем FCM-токен на сервер
                         FirebaseMessaging.getInstance().getToken().addOnCompleteListener(task -> {
                             if (task.isSuccessful()) {
                                 String fcmToken = task.getResult();
@@ -113,12 +135,13 @@ public class LoginActivity extends AppCompatActivity {
 
                                 String jwt = getSharedPreferences("user", MODE_PRIVATE).getString("jwt_token", null);
                                 if (jwt != null) {
-                                    ApiService api = RetrofitClient.getApiService();
-                                    api.saveFcmToken("Bearer " + jwt, new FcmTokenRequest(fcmToken)).enqueue(new Callback<Void>() {
+                                    ApiService apiFcm = RetrofitClient.getApiService();
+                                    apiFcm.saveFcmToken("Bearer " + jwt, new FcmTokenRequest(fcmToken)).enqueue(new Callback<Void>() {
                                         @Override
                                         public void onResponse(Call<Void> call, Response<Void> response) {
                                             android.util.Log.d("FCM", "Токен отправлен: " + response.code());
                                         }
+
                                         @Override
                                         public void onFailure(Call<Void> call, Throwable t) {
                                             android.util.Log.e("FCM", "Ошибка: " + t.getMessage());
@@ -127,6 +150,9 @@ public class LoginActivity extends AppCompatActivity {
                                 }
                             }
                         });
+
+                        Toast.makeText(LoginActivity.this, "Регистрация успешна!", Toast.LENGTH_SHORT).show();
+
                         startActivity(new Intent(LoginActivity.this, MainActivity.class));
                         finish();
                     } else {
