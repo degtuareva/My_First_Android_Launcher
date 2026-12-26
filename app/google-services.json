@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "767402580980",
+    "project_id": "credit-calculator-android",
+    "storage_bucket": "credit-calculator-android.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:767402580980:android:cd406351d17b0aa78877a1",
+        "android_client_info": {
+          "package_name": "com.example.myapplication"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAt8FABrF3Z38Axv8cj4uVo6tFKppii2Gk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
