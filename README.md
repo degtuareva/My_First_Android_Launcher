@@ -1,3 +1,5 @@
+![Android CI](https://github.com/degtuareva/My_First_Android_Launcher/actions/workflows/android.yml/badge.svg)
+
 # Credit Calculator Android (Кредитный помощник)
 
 Нативное Android-приложение для расчёта кредитов, просмотра истории, сравнения вариантов, досрочного погашения и напоминаний о платежах.  
