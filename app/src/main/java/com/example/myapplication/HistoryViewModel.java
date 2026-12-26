@@ -1,11 +1,8 @@
 package com.example.myapplication;
 
-import android.app.Application;
-import android.content.Context;
-
-import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.ViewModel;
 
 import com.example.myapplication.data.CreditRepository;
 import com.example.myapplication.data.model.HistoryResponse;
@@ -27,15 +24,16 @@ import retrofit2.Callback;
 import retrofit2.Response;
 
 @HiltViewModel
-public class HistoryViewModel extends AndroidViewModel {
+public class HistoryViewModel extends ViewModel {
 
-    private final MutableLiveData<List<CalculationEntity>> historyList = new MutableLiveData<>();
-    private final MutableLiveData<Boolean> isEmpty = new MutableLiveData<>();
+    private final MutableLiveData<List<CalculationEntity>> historyList =
+            new MutableLiveData<>();
+    private final MutableLiveData<Boolean> isEmpty =
+            new MutableLiveData<>();
     private final CreditRepository repository;
 
     @Inject
-    public HistoryViewModel(Application application, CreditRepository repository) {
-        super(application);
+    public HistoryViewModel(CreditRepository repository) {
         this.repository = repository;
     }
 
@@ -54,14 +52,16 @@ public class HistoryViewModel extends AndroidViewModel {
         isEmpty.setValue(localHistory.isEmpty());
 
         // 2. Загрузка с сервера (если есть токен)
-        String token = getApplication().getSharedPreferences("user", Context.MODE_PRIVATE)
-                .getString("jwt_token", null);
+        // Теперь токен берём из репозитория, а не из getApplication()
+        String token = repository.getJwtToken();
         if (token == null) return;
 
         ApiService api = RetrofitClient.getApiService();
         api.loadHistory("Bearer " + token).enqueue(new Callback<List<HistoryResponse>>() {
             @Override
-            public void onResponse(Call<List<HistoryResponse>> call, Response<List<HistoryResponse>> response) {
+            public void onResponse(Call<List<HistoryResponse>> call,
+                                   Response<List<HistoryResponse>>
+                                           response) {
                 if (response.isSuccessful() && response.body() != null) {
                     List<HistoryResponse> serverHistory = response.body();
 

@@ -14,4 +14,5 @@ public interface CreditRepository {
 
     // Расчёт (локально)
     CreditSchedule calculateLocal(CreditRequest request);
+    String getJwtToken();
 }

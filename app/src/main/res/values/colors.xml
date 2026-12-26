@@ -8,4 +8,7 @@
     <color name="primary">#21A038</color> <!-- Зеленый Сбера -->
     <color name="primaryVariant">#1B8A30</color>
     <color name="error">#F44336</color>
+    <color name="tint">#2E7D32</color>
+    <color name="tint_app">#BDBDBD</color>
+    <color name="tint_orange">#FF9800</color>
 </resources>

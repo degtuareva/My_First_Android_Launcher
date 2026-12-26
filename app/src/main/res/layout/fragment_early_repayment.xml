@@ -61,7 +61,7 @@ android:layout_marginBottom="12dp"
         android:layout_marginBottom="16dp"
         android:text="@string/calculate"
         app:cornerRadius="12dp"
-        app:backgroundTint="#2E7D32"/>
+        app:backgroundTint="@color/tint"/>
 
     <TextView
         android:id="@+id/tvEarlyResult"

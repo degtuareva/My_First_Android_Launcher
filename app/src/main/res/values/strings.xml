@@ -64,4 +64,8 @@
     <string name="title_name">Название</string>
     <string name="reminder_of_pay">Напоминание о платеже</string>
     <string name="export_pdf">Экспорт в PDF</string>
+    <string name="calculator">Калькулятор</string>
+    <string name="history">История</string>
+    <string name="pick">Напоминания</string>
+    <string name="reminder">Досрочно</string>
 </resources>

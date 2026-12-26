@@ -1,22 +1,22 @@
 # Credit Calculator Android (Кредитный помощник)
 
-Android-клиент для расчёта кредитов, просмотра истории, сравнения кредитов, досрочного погашения и напоминаний.  
-Приложение является частью экосистемы проекта [credit-telegram-bot](https://github.com/degtuareva/credit-telegram-bot) и использует общий REST API.
+Нативное Android-приложение для расчёта кредитов, просмотра истории, сравнения вариантов, досрочного погашения и напоминаний о платежах.  
+Является частью экосистемы [credit-telegram-bot](https://github.com/degtuareva/credit-telegram-bot) и использует общий REST API (Spring Boot).
 
 ## ✨ Возможности
 
-*   **Калькулятор:** Расчёт аннуитетных и дифференцированных платежей с валидацией ввода.
-*   **График платежей:** Детальная таблица с разбивкой по месяцам (долг, проценты, остаток).
-*   **Визуализация:** График остатка долга по месяцам (MPAndroidChart).
-*   **История:** Сохранение расчётов локально (Room) и синхронизация с сервером.
+*   **Калькулятор:** Расчёт аннуитетных и дифференцированных платежей с валидацией.
+*   **График платежей:** Таблица с разбивкой по месяцам + векторный график остатка долга (MPAndroidChart).
+*   **История:** Локальное сохранение (Room) + синхронизация с сервером (Retrofit).
 *   **Сравнение кредитов:** Сравнение двух вариантов (аннуитет/дифференциал).
-*   **Досрочное погашение:** Расчёт экономии и нового графика (через API).
-*   **Напоминания:** Локальные уведомления о платежах (AlarmManager + BroadcastReceiver).
+*   **Досрочное погашение:** Расчёт экономии через API.
+*   **Напоминания:** Локальные (AlarmManager) + push-уведомления (FCM).
 *   **Биометрия:** Защита входа в Историю по отпечатку пальца (BiometricPrompt).
-*   **Экспорт:** Выгрузка истории в CSV и PDF.
-*   **Тёмная тема:** Полная поддержка DayNight (светлая/тёмная).
+*   **Экспорт:** Выгрузка истории в CSV и PDF (с графиком).
+*   **Тёмная тема:** Полная поддержка DayNight.
 *   **Авторизация:** Вход по email/паролю (JWT), регистрация.
 *   **Single Activity Architecture:** Один `MainActivity` + Fragment'ы + нижняя панель навигации.
+*   **Push-уведомления:** FCM + автоматические напоминания на сервере (Spring Boot).
 
 ## 🛠 Технологический стек
 
@@ -28,10 +28,11 @@ Android-клиент для расчёта кредитов, просмотра 
 *   **UI:** Material Design 3, Fragment'ы, `BottomNavigationView`, `RecyclerView`, `MaterialCardView`
 *   **Графики:** MPAndroidChart
 *   **Биометрия:** `androidx.biometric:biometric`
+*   **Push:** Firebase Cloud Messaging (FCM)
 *   **Асинхронность:** Retrofit `Callback`, `LiveData`, `ViewModel`
-*   **Тестирование:** JUnit 5, Mockito, `InstantTaskExecutorRule`
+*   **Тестирование:** JUnit, Mockito, `InstantTaskExecutorRule`
 *   **CI/CD:** GitHub Actions (сборка APK + запуск тестов)
-*   **Прочее:** `SharedPreferences` (JWT), `FileProvider` (экспорт), `AlarmManager` (напоминания)
+*   **Прочее:** `SharedPreferences` (JWT, FCM-токен), `FileProvider` (экспорт), `AlarmManager` (напоминания)
 
 ## 🚀 Начало работы
 
@@ -44,25 +45,29 @@ Android-клиент для расчёта кредитов, просмотра 
 1.  Клонируйте репозиторий:
     ```bash
     git clone https://github.com/degtuareva/credit-calculator-android.git
-Откройте проект в Android Studio.
 
-Важно: Настройте адрес сервера в RetrofitClient.java:
+
+2. Откройте проект в Android Studio.
+
+3. Важно: Настройте адрес сервера в RetrofitClient.java:
 
 Для эмулятора: http://10.0.2.2:8080/
 
 Для реального телефона: http://<IP-вашего-компьютера>:8080/
 
-Запустите приложение на эмуляторе или устройстве.
+4. Убедитесь, что в app/ лежит google-services.json (для FCM).
 
-Тестовый пользователь
-Для входа можно зарегистрироваться через кнопку «Регистрация» (email + пароль, минимум 8 символов) или добавить пользователя вручную в PostgreSQL (таблица users, колонка password_hash — BCrypt).
+5. Запустите приложение на эмуляторе или устройстве.
 
-🔗 Связь с Backend
-Приложение работает с REST API, описанным в MiniAppController бэкенда.
+ Тестовый пользователь
+ Для входа можно зарегистрироваться через кнопку «Регистрация» (email + пароль, минимум 8 символов) или добавить пользователя вручную в PostgreSQL (таблица users, колонка password_hash — BCrypt).
 
-Авторизация: JWT-токен передаётся в заголовке Authorization: Bearer <token>.
+ 🔗 Связь с Backend
+ Приложение работает с REST API, описанным в MiniAppController бэкенда.
 
-Эндпоинты:
+ Авторизация: JWT-токен передаётся в заголовке Authorization: Bearer <token>.
+
+ Эндпоинты:
 
 POST /api/auth/login — вход.
 
@@ -74,14 +79,18 @@ GET /api/mini-app/history — история расчётов.
 
 POST /api/mini-app/calculations/early-repayment — досрочное погашение.
 
-GET /api/mini-app/history/export — экспорт CSV (на сервере).
+POST /api/mini-app/user/fcm-token — сохранение FCM-токена.
+
+POST /api/mini-app/reminders — создание напоминания.
+
+POST /api/mini-app/push/send — отправка push (для теста).
 
 🏗 Структура проекта
-text
+
 com.example.myapplication/
 ├── calculator/       # Бизнес-логика (Аннуитет, Дифференциал, Фабрика, Валидатор)
 ├── data/             # Слой данных
-│   ├── model/        # DTO для API (Request/Response: Login, Auth, History, EarlyRepayment)
+│   ├── model/        # DTO для API (Login, Auth, History, EarlyRepayment, FcmToken)
 │   ├── network/      # Retrofit, ApiService, RetrofitClient, AuthInterceptor
 │   ├── repository/   # CreditRepository, CreditRepositoryImpl
 │   └── database/     # Room (Entity, Dao, AppDatabase)
@@ -90,7 +99,7 @@ com.example.myapplication/
 ├── ui/               # Activity/Fragment'ы
 │   ├── MainActivity.java
 │   ├── LoginActivity.java
-│   ├── SplashFragment.java (WelcomeFragment)
+│   ├── WelcomeFragment.java
 │   ├── CalculatorFragment.java
 │   ├── HistoryFragment.java
 │   ├── ComparisonFragment.java
@@ -99,6 +108,7 @@ com.example.myapplication/
 ├── adapter/          # RecyclerView-адаптеры (PaymentAdapter, HistoryAdapter)
 ├── viewmodel/        # ViewModel'и (CreditViewModel, HistoryViewModel, ComparisonViewModel, EarlyRepaymentViewModel)
 └── utils/            # Вспомогательные классы
+
 🔐 Безопасность
 Токены хранятся в SharedPreferences (в продакшене рекомендуется EncryptedSharedPreferences).
 
@@ -107,7 +117,7 @@ com.example.myapplication/
 Биометрия (BiometricPrompt) защищает вход в Историю.
 
 🧪 Тестирование
-Unit-тесты: CreditViewModelTest (JUnit + Mockito + InstantTaskExecutorRule).
+Unit-тесты: CreditViewModelTest, HistoryViewModelTest, ComparisonViewModelTest (JUnit + Mockito + InstantTaskExecutorRule).
 
 Запуск: ./gradlew testDebugUnitTest.
 
@@ -120,16 +130,5 @@ Release: Build -> Generate Signed Bundle / APK (AAB для Google Play).
 
 Для подписи используется my-release-key.keystore (не коммитить в репозиторий!).
 
-📄 Лицензия Degtuareva Olga.
-
-text
-
-### 🔍 Что добавлено/обновлено
-
-1.  **Single Activity Architecture + Fragment'ы** — отражено в возможностях и структуре.
-2.  **Hilt (DI)** — добавлен в стек.
-3.  **Биометрия, графики, PDF/CSV-экспорт, напоминания** — добавлены в возможности.
-4.  **CI/CD (GitHub Actions)** — добавлен в тестирование.
-5.  **Тестовый пользователь** — пояснение, как войти (регистрация или ручная вставка в PostgreSQL).
-6.  **Структура проекта** — обновлена под текущие пакеты (`ui/`, `viewmodel/`, `di/`, `domain/`, `data/repository/`).
-7.  **Сборка и релиз** — добавлен раздел про keystore и AAB.
+📄 Лицензия
+ Degtuareva.

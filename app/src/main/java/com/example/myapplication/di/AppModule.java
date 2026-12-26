@@ -23,7 +23,7 @@ public class AppModule {
 
     @Provides
     @Singleton
-    public CreditRepository provideCreditRepository(AppDatabase db) {
-        return new CreditRepositoryImpl(db);
+    public CreditRepository provideCreditRepository(@ApplicationContext Context context, AppDatabase db) {
+        return new CreditRepositoryImpl(context,db);
     }
 }

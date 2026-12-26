@@ -10,7 +10,7 @@
         <item name="colorSurface">@color/surface</item>
 
         <!-- Цвета текста (ВАЖНО: оба атрибута!) -->
-        <item name="colorOnSurface">@color/onSurface</item>
+        <item name="colorOnSurface">@color/onBackground</item>
         <item name="colorOnSurfaceVariant">@color/onSurfaceVariant</item> <!-- ВОТ ЭТА СТРОКА -->
 
         <!-- Текст -->

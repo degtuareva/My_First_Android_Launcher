@@ -15,11 +15,14 @@ import java.util.List;
 
 public class CreditRepositoryImpl implements CreditRepository {
 
+    private final Context context;
+
     private final AppDatabase db;
     private final PaymentCalculatorFactory factory;
 
     // Конструктор принимает AppDatabase (Hilt сам его передаст)
-    public CreditRepositoryImpl(AppDatabase db) {
+    public CreditRepositoryImpl(Context context, AppDatabase db) {
+        this.context = context;
         this.db = db;
         this.factory = new PaymentCalculatorFactory(
                 new AnnuityPaymentCalculator(),
@@ -48,5 +51,11 @@ public class CreditRepositoryImpl implements CreditRepository {
     public CreditSchedule calculateLocal(CreditRequest request) {
         PaymentCalculator calculator = factory.getCalculator(request.getPaymentType());
         return calculator.calculate(request);
+    }
+
+    @Override
+    public String getJwtToken() {
+        return context.getSharedPreferences("user",Context.MODE_PRIVATE)
+                .getString("jwt_token",null);
     }
 }
