@@ -8,10 +8,11 @@ import static org.mockito.Mockito.when;
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule;
 import androidx.lifecycle.Observer;
 
-import com.example.myapplication.calculator.CreditRequest;
-import com.example.myapplication.calculator.CreditSchedule;
-import com.example.myapplication.calculator.PaymentType;
-import com.example.myapplication.data.CreditRepository;
+import com.example.myapplication.domain.calculator.CreditRequest;
+import com.example.myapplication.domain.calculator.CreditSchedule;
+import com.example.myapplication.domain.calculator.PaymentType;
+import com.example.myapplication.data.repository.CreditRepository;
+import com.example.myapplication.ui.viewmodel.CreditViewModel;
 
 import org.junit.Before;
 import org.junit.Rule;

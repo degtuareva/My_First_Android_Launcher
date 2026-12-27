@@ -6,8 +6,9 @@ import static org.mockito.Mockito.when;
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule;
 import androidx.lifecycle.Observer;
 
-import com.example.myapplication.data.CreditRepository;
-import com.example.myapplication.database.CalculationEntity;
+import com.example.myapplication.data.repository.CreditRepository;
+import com.example.myapplication.data.database.CalculationEntity;
+import com.example.myapplication.ui.viewmodel.HistoryViewModel;
 
 import org.junit.Before;
 import org.junit.Rule;

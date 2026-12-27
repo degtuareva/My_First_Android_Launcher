@@ -4,6 +4,13 @@ import android.os.Bundle;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
+
+import com.example.myapplication.ui.fragment.CalculatorFragment;
+import com.example.myapplication.ui.fragment.ComparisonFragment;
+import com.example.myapplication.ui.fragment.EarlyRepaymentFragment;
+import com.example.myapplication.ui.fragment.HistoryFragment;
+import com.example.myapplication.ui.fragment.ReminderFragment;
+import com.example.myapplication.ui.fragment.WelcomeFragment;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import dagger.hilt.android.AndroidEntryPoint;
 

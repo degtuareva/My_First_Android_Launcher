@@ -1,7 +1,5 @@
 package com.example.myapplication.data.model;
 
-import com.example.myapplication.calculator.PaymentType;
-
 import java.util.List;
 
 public class CalculationResponse {

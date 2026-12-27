@@ -1,9 +1,9 @@
 package com.example.myapplication.di;
 
 import android.content.Context;
-import com.example.myapplication.data.CreditRepository;
-import com.example.myapplication.data.CreditRepositoryImpl;
-import com.example.myapplication.database.AppDatabase;
+import com.example.myapplication.data.repository.CreditRepository;
+import com.example.myapplication.data.repository.CreditRepositoryImpl;
+import com.example.myapplication.data.database.AppDatabase;
 import dagger.Module;
 import dagger.Provides;
 import dagger.hilt.InstallIn;

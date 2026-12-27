@@ -5,7 +5,8 @@ import static org.mockito.Mockito.verify;
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule;
 import androidx.lifecycle.Observer;
 
-import com.example.myapplication.calculator.PaymentType;
+import com.example.myapplication.domain.calculator.PaymentType;
+import com.example.myapplication.ui.viewmodel.ComparisonViewModel;
 
 import org.junit.Before;
 import org.junit.Rule;
